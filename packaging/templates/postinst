@@ -1,0 +1,62 @@
+#!/bin/bash
+set -eu
+case "$1" in
+    configure|abort-upgrade|abort-remove|abort-deconfigure) ;;
+    *) exit 0 ;;
+esac
+umask 022
+APP_USER=@ID@
+base=/usr/local/@ID@
+conf="$base/depends/etc"
+roots="$conf/roots.json"
+units=/etc/systemd/system
+if ! uid="$(id -u "$APP_USER")" || [ "$uid" -eq 0 ]; then
+    echo "TOS must provision a non-root $APP_USER account before configuration" >&2
+    exit 1
+fi
+APP_GROUP="$(id -gn "$APP_USER")" || APP_GROUP="$(id -g "$APP_USER")"
+gid="$(id -g "$APP_USER")"
+test "$gid" -gt 0
+# Allow the TOS volume alias, but never follow a substituted conffile.
+for path in "$base/depends" "$conf" "$roots" "$base/init.d"; do
+    test ! -L "$path"
+done
+test -f "$roots"
+chown root:"$APP_GROUP" "$conf" "$roots"
+chmod 0750 "$conf"
+chmod 0640 "$roots"
+mkdir -p /var/api
+# Prefer the platform proxy group, then a known web worker account.
+proxy_gid="$(stat -Lc %g /var/api)"
+if [ "$proxy_gid" = 0 ]; then
+    for worker in nginx www-data http; do
+        if id -u "$worker" >/dev/null 2>&1; then
+            proxy_gid="$(id -g "$worker")"
+            break
+        fi
+    done
+fi
+if [ "$proxy_gid" = 0 ]; then
+    echo "No proxy group detected. Check TOS proxy access to the root-only socket." >&2
+fi
+# Replace old linked units without writing through the symlink.
+for ext in service socket; do
+    unit="@ID@.$ext"
+    tmp="$(mktemp "$units/.$unit.XXXXXX")"
+    trap 'rm -f "$tmp"' EXIT
+    cat "$base/init.d/$unit" > "$tmp"
+    expected=@SOCKET_HASH@
+    if [ "$ext" = service ]; then expected=@SERVICE_HASH@; fi
+    printf '%s  %s\n' "$expected" "$tmp" | sha256sum -c - >/dev/null
+    if [ "$ext" = service ]; then
+        sed -i "s/^Group=@ID@$/Group=$gid/" "$tmp"
+    else
+        printf '\nSocketGroup=%s\n' "$proxy_gid" >> "$tmp"
+    fi
+    chmod 0644 "$tmp"
+    mv -fT "$tmp" "$units/$unit"
+    trap - EXIT
+done
+systemctl daemon-reload
+systemctl enable @ID@.service
+systemctl restart @ID@.service

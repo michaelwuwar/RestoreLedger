@@ -1,0 +1,8 @@
+[Unit]
+Description=RestoreLedger TOS proxy socket
+PartOf=@ID@.service
+
+[Socket]
+ListenStream=/var/api/@ID@.sock
+SocketMode=0660
+RemoveOnStop=yes

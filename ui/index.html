@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>RestoreLedger · S3 / MinIO</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="sample.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><nav><img src="restoreledger.svg" width="36" alt=""><strong>RestoreLedger</strong><small>1.0.0</small>
+<span class="grow"></span>
+<a href="https://michaelwuwar.github.io/portfolio/restoreledger/help/" target="_blank" rel="noreferrer" data-en="Help">帮助</a>
+<button id="privacy" data-en="Privacy policy">隐私政策</button><button id="lang">English</button></nav></header>
+<main>
+<div class="line"><div><small>S3 / MINIO &nbsp; · &nbsp; <span data-en="READ ONLY">只读模式</span></small>
+<h1 data-en="Restore reconciliation">备份恢复逐文件对账</h1></div>
+<button id="demo" data-en="View sample">查看示例</button></div>
+<section class="panel">
+<div class="controls">
+<label><span data-en="01  Restore folder">01  恢复目录</span><select id="roots" disabled></select></label>
+<label><span data-en="02  Backup manifest">02  备份清单</span><input id="file" type="file" accept=".csv,text/csv"></label>
+<button class="primary" disabled id="run" data-en="Run audit →">开始对账 →</button>
+</div>
+<div class="line"><span id="info" role="status"></span><button class="link" id="template" data-en="Download sample CSV ↓">下载示例 CSV ↓</button></div>
+</section>
+<div class="line"><h2 id="title"></h2><div id="exports"><span data-en="Export">导出</span>
+<button>HTML</button> <button>CSV</button> <button>JSON</button></div></div>
+<div id="counts"></div>
+<p data-en="ETag is for reference only. Matching sizes alone cannot verify content.">ETag 仅供参考。仅大小一致无法验证文件内容。</p>
+<section class="panel table">
+<div class="line"><input type="search" id="search" aria-label="搜索 / Search" placeholder="搜索路径 / Find a path"><button id="all" data-en="All files">全部文件</button><span class="grow"></span><small id="total"></small></div>
+<div class="scroll"><table><thead><tr><th data-en="Object key">对象路径</th><th data-en="Result">对账结果</th><th data-en="Expected (B)">清单 (B)</th><th data-en="Actual (B)">实际 (B)</th><th>SHA-256 / ETag</th></tr></thead><tbody></tbody></table></div>
+<div class="line" id="pages"><button id="prev">←</button><span id="page"></span><button id="next">→</button></div>
+</section>
+</main>
+<dialog><form method="dialog"><button aria-label="关闭 / Close">×</button></form>
+<article>
+<h2>隐私政策 / Privacy Policy</h2>
+<p>RestoreLedger 1.0.0 · michaelwu · 2026-12-30</p>
+<h3>1. 保留期限 / Retention Period</h3>
+<p>清单、路径、大小、哈希与 ETag 仅在 NAS 请求处理及当前页面内存中使用。导出文件由您保管。<br>The service processes the manifest, paths, sizes, hashes and ETags in memory for the request. The browser holds results until reload or close. Downloads remain until you delete them.</p>
+<h3>2. 用户权利 / User Rights</h3>
+<p>您可查看、导出、更正清单后重跑，或随时停止使用。管理员可撤销目录授权。<br>You can inspect, export, correct the source manifest and rerun, or stop using the app. Administrators can revoke folder access.</p>
+<h3>3. 安全措施 / Security Measures</h3>
+<p>服务使用 TOS 会话、CSRF 检查和非特权只读访问。仅授权所有应用用户均可查看的目录。<br>The non-root service uses the TOS proxy session, CSRF checks and read-only access to approved folders. All authorized app users can see their file metadata.</p>
+<h3>4. 第三方共享 / Third-Party Sharing</h3>
+<p>无遥测、云密钥或第三方数据共享。打开外部帮助或隐私链接时浏览器会访问 GitHub Pages。<br>No telemetry, cloud credentials or third-party sharing of audit data. Opening external documentation sends a normal browser request to GitHub Pages.</p>
+<h3>5. 删除渠道 / Deletion Channel</h3>
+<p>关闭或刷新页面，删除下载文件。请联系 NAS 管理员移除目录授权。<br>Close or reload the page and delete downloaded reports. Ask your NAS administrator to remove a folder. Privacy contact · <a href="mailto:warlinestudio@gmail.com">warlinestudio@gmail.com</a></p>
+</article>
+<a href="https://michaelwuwar.github.io/portfolio/restoreledger/privacy/" target="_blank" rel="noreferrer">在线隐私政策 / Online privacy policy ↗</a>
+</dialog></body></html>

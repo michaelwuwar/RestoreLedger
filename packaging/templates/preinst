@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+# SPC provisions the dedicated account from config.ini.
+case "${1:-}" in
+    install|upgrade) mkdir -p /var/api ;;
+esac

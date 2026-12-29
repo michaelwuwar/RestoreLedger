@@ -1,0 +1,11 @@
+#!/bin/bash
+set -eu
+case "$1" in
+    remove|purge|abort-install|disappear)
+        systemctl stop @ID@.service @ID@.socket || true
+        systemctl disable @ID@.service || true
+        rm -f /etc/systemd/system/@ID@.service /etc/systemd/system/@ID@.socket
+        systemctl daemon-reload || true
+        ;;
+esac
+exit 0

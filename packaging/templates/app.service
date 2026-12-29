@@ -1,0 +1,34 @@
+[Unit]
+Description=RestoreLedger read-only restore audit service
+Requires=@ID@.socket
+After=local-fs.target @ID@.socket
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=@ID@
+Group=@ID@
+WorkingDirectory=/usr/local/@ID@
+ExecStart=/usr/bin/python3 -IBX utf8 /usr/local/@ID@/bin/restoreledger_server.py --socket /var/api/@ID@.sock --roots-file /usr/local/@ID@/depends/etc/roots.json
+TimeoutStartSec=30
+TimeoutStopSec=10
+LimitNOFILE=65536
+UMask=0007
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/usr/local/@ID@
+RestrictAddressFamilies=AF_UNIX
+CapabilityBoundingSet=
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
